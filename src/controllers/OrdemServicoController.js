@@ -80,6 +80,46 @@ class OrdemServicoController {
       });
     }
   }
+
+  static async atualizarStatus(req, res) {
+    try {
+      const id = Number(req.params.id);
+      const { status } = req.body;
+      const statusPermitidos = ['aberta', 'em_andamento', 'concluida', 'cancelada'];
+
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ erro: 'ID de ordem de serviço inválido' });
+      }
+
+      if (!status || !statusPermitidos.includes(status)) {
+        return res.status(400).json({
+          erro: 'Status inválido',
+          permitidos: statusPermitidos
+        });
+      }
+
+      const [result] = await pool.query(
+        'UPDATE ordens_servico SET status = ? WHERE id = ?',
+        [status, id]
+      );
+
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ erro: 'Ordem de serviço não encontrada' });
+      }
+
+      const [rows] = await pool.query(
+        'SELECT * FROM ordens_servico WHERE id = ?',
+        [id]
+      );
+
+      return res.status(200).json(rows[0]);
+    } catch (err) {
+      return res.status(500).json({
+        erro: 'Erro ao atualizar status da ordem de serviço',
+        detalhe: err.message
+      });
+    }
+  }
 }
 
 module.exports = OrdemServicoController;
