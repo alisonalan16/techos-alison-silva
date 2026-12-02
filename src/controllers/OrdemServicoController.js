@@ -120,6 +120,32 @@ class OrdemServicoController {
       });
     }
   }
+
+  static async remover(req, res) {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ erro: 'ID de ordem de serviço inválido' });
+      }
+
+      const [result] = await pool.query(
+        'DELETE FROM ordens_servico WHERE id = ?',
+        [id]
+      );
+
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ erro: 'Ordem de serviço não encontrada' });
+      }
+
+      return res.status(200).json({ mensagem: 'Ordem de serviço removida com sucesso' });
+    } catch (err) {
+      return res.status(500).json({
+        erro: 'Erro ao remover ordem de serviço',
+        detalhe: err.message
+      });
+    }
+  }
 }
 
 module.exports = OrdemServicoController;
