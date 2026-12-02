@@ -19,3 +19,15 @@ O **TechOS** utiliza uma arquitetura cliente-servidor em 3 camadas desacopladas:
 3. **Banco de Dados (Camada de Persistência):** **MySQL Server** (porta padrão `3306` via **XAMPP**, modelado no **MySQL Workbench**), comunicando-se com a API por **SQL / TCP** para armazenar e consultar dados.
 
 ![Diagrama de Arquitetura do TechOS](docs/arquitetura-techos.drawio.png)
+## Variáveis de Ambiente (.env)
+
+Copie o arquivo `.env.example` para `.env` na raiz do projeto e preencha os valores conforme o seu ambiente local:
+
+```env
+APP_PORT=3000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=techos_db
+DB_USER=root
+DB_PASS=
+JWT_SECRET=substitua_por_uma_chave_secreta_forte
