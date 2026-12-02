@@ -1,33 +1,85 @@
+const pool = require('../config/database');
 const OrdemServicoFactory = require('../patterns/OrdemServicoFactory');
 
 class OrdemServicoController {
-  constructor() {
-    this.ordens = [];
-    this.proximoId = 1;
-  }
-
-  listarTodas() {
-    return this.ordens;
-  }
-
-  criar(dados) {
-    const novaOrdem = OrdemServicoFactory.criarOrdemServico({
-      ...dados,
-      id: this.proximoId++
-    });
-    this.ordens.push(novaOrdem);
-    return novaOrdem;
-  }
-
-  atualizarStatus(id, novoStatus) {
-    const ordem = this.ordens.find((item) => item.id === Number(id));
-    if (!ordem) {
-      return null;
+  static async listar(req, res) {
+    try {
+      const [rows] = await pool.query(
+        'SELECT * FROM ordens_servico ORDER BY id DESC'
+      );
+      return res.status(200).json(rows);
+    } catch (err) {
+      return res.status(500).json({
+        erro: 'Erro ao buscar ordens de serviço',
+        detalhe: err.message
+      });
     }
-    ordem.alterarStatus(novoStatus);
-    return ordem;
+  }
+
+  static async buscarPorId(req, res) {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ erro: 'ID de ordem de serviço inválido' });
+      }
+
+      const [rows] = await pool.query(
+        'SELECT * FROM ordens_servico WHERE id = ?',
+        [id]
+      );
+
+      if (rows.length === 0) {
+        return res.status(404).json({ erro: 'Ordem de serviço não encontrada' });
+      }
+
+      return res.status(200).json(rows[0]);
+    } catch (err) {
+      return res.status(500).json({
+        erro: 'Erro ao buscar ordem de serviço por ID',
+        detalhe: err.message
+      });
+    }
+  }
+
+  static async criar(req, res) {
+    try {
+      const dados = req.body;
+      const os = OrdemServicoFactory.criar
+        ? OrdemServicoFactory.criar(dados)
+        : dados;
+
+      const codigo = os.codigo || `OS-${Date.now()}`;
+      const titulo = os.titulo || dados.titulo;
+      const descricao = os.descricao || dados.descricao || '';
+      const status = os.status || dados.status || 'aberta';
+      const prioridade = os.prioridade || dados.prioridade || 'media';
+
+      if (!titulo) {
+        return res.status(400).json({ erro: 'O campo título é obrigatório' });
+      }
+
+      const [result] = await pool.query(
+        `INSERT INTO ordens_servico (codigo, titulo, descricao, status, prioridade)
+         VALUES (?, ?, ?, ?, ?)`,
+        [codigo, titulo, descricao, status, prioridade]
+      );
+
+      return res.status(201).json({
+        id: result.insertId,
+        codigo,
+        titulo,
+        descricao,
+        status,
+        prioridade
+      });
+    } catch (err) {
+      return res.status(500).json({
+        erro: 'Erro ao criar ordem de serviço',
+        detalhe: err.message
+      });
+    }
   }
 }
 
 module.exports = OrdemServicoController;
-
