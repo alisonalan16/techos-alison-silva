@@ -50,29 +50,90 @@ class OrdemServicoController {
         : dados;
 
       const codigo = os.codigo || `OS-${Date.now()}`;
-      const titulo = os.titulo || dados.titulo;
-      const descricao = os.descricao || dados.descricao || '';
-      const status = os.status || dados.status || 'aberta';
-      const prioridade = os.prioridade || dados.prioridade || 'media';
+      const clienteId = Number(os.cliente_id ?? dados.cliente_id);
+      const tecnicoId =
+        os.tecnico_id !== undefined || dados.tecnico_id !== undefined
+          ? Number(os.tecnico_id ?? dados.tecnico_id) || null
+          : null;
+      const equipamento = os.equipamento || dados.equipamento;
+      const descricaoProblema =
+        os.descricao_problema || dados.descricao_problema || '';
+      const status = String(os.status || dados.status || 'ABERTA').toUpperCase();
+      const prioridade = String(
+        os.prioridade || dados.prioridade || 'MEDIA'
+      ).toUpperCase();
+      const valorTotal = Number(os.valor_total ?? dados.valor_total ?? 0);
 
-      if (!titulo) {
-        return res.status(400).json({ erro: 'O campo título é obrigatório' });
+      if (!Number.isInteger(clienteId) || clienteId <= 0) {
+        return res
+          .status(400)
+          .json({ erro: 'O campo cliente_id é obrigatório e deve ser válido' });
+      }
+
+      if (!equipamento) {
+        return res
+          .status(400)
+          .json({ erro: 'O campo equipamento é obrigatório' });
+      }
+
+      if (!descricaoProblema) {
+        return res
+          .status(400)
+          .json({ erro: 'O campo descricao_problema é obrigatório' });
+      }
+
+      const statusPermitidos = [
+        'ABERTA',
+        'EM_ANALISE',
+        'EM_EXECUCAO',
+        'CONCLUIDA',
+        'CANCELADA'
+      ];
+      const prioridadesPermitidas = ['BAIXA', 'MEDIA', 'ALTA', 'URGENTE'];
+
+      if (!statusPermitidos.includes(status)) {
+        return res.status(400).json({
+          erro: 'Status inválido',
+          permitidos: statusPermitidos
+        });
+      }
+
+      if (!prioridadesPermitidas.includes(prioridade)) {
+        return res.status(400).json({
+          erro: 'Prioridade inválida',
+          permitidas: prioridadesPermitidas
+        });
       }
 
       const [result] = await pool.query(
-        `INSERT INTO ordens_servico (codigo, titulo, descricao, status, prioridade)
-         VALUES (?, ?, ?, ?, ?)`,
-        [codigo, titulo, descricao, status, prioridade]
+        `INSERT INTO ordens_servico (
+          codigo,
+          cliente_id,
+          tecnico_id,
+          equipamento,
+          descricao_problema,
+          prioridade,
+          status,
+          valor_total
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          codigo,
+          clienteId,
+          tecnicoId,
+          equipamento,
+          descricaoProblema,
+          prioridade,
+          status,
+          valorTotal
+        ]
       );
 
-      return res.status(201).json({
-        id: result.insertId,
-        codigo,
-        titulo,
-        descricao,
-        status,
-        prioridade
-      });
+      const [rows] = await pool.query(
+        'SELECT * FROM ordens_servico WHERE id = ?',
+        [result.insertId]
+      );
+
+      return res.status(201).json(rows[0]);
     } catch (err) {
       return res.status(500).json({
         erro: 'Erro ao criar ordem de serviço',
@@ -84,8 +145,14 @@ class OrdemServicoController {
   static async atualizarStatus(req, res) {
     try {
       const id = Number(req.params.id);
-      const { status } = req.body;
-      const statusPermitidos = ['aberta', 'em_andamento', 'concluida', 'cancelada'];
+      const status = req.body.status ? String(req.body.status).toUpperCase() : '';
+      const statusPermitidos = [
+        'ABERTA',
+        'EM_ANALISE',
+        'EM_EXECUCAO',
+        'CONCLUIDA',
+        'CANCELADA'
+      ];
 
       if (!Number.isInteger(id) || id <= 0) {
         return res.status(400).json({ erro: 'ID de ordem de serviço inválido' });
@@ -98,8 +165,13 @@ class OrdemServicoController {
         });
       }
 
+      const dataConclusaoSql =
+        status === 'CONCLUIDA' ? 'CURRENT_TIMESTAMP' : 'NULL';
+
       const [result] = await pool.query(
-        'UPDATE ordens_servico SET status = ? WHERE id = ?',
+        `UPDATE ordens_servico
+         SET status = ?, data_conclusao = ${dataConclusaoSql}
+         WHERE id = ?`,
         [status, id]
       );
 
@@ -138,7 +210,9 @@ class OrdemServicoController {
         return res.status(404).json({ erro: 'Ordem de serviço não encontrada' });
       }
 
-      return res.status(200).json({ mensagem: 'Ordem de serviço removida com sucesso' });
+      return res
+        .status(200)
+        .json({ mensagem: 'Ordem de serviço removida com sucesso' });
     } catch (err) {
       return res.status(500).json({
         erro: 'Erro ao remover ordem de serviço',
