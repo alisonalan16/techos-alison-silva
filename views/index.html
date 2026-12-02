@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechOS — Carregando...</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      padding: 1rem;
+      text-align: center;
+    }
+    .box {
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      max-width: 380px;
+      width: 100%;
+    }
+    a {
+      display: inline-block;
+      margin-top: 0.9rem;
+      color: #2563eb;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <h1>TechOS</h1>
+    <p>Redirecionando para o sistema...</p>
+    <a id="link-acesso" href="./login.html">Ir para o login</a>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('techos_token');
+    const destino = token ? './dashboard.html' : './login.html';
+    const link = document.getElementById('link-acesso');
+    if (link) {
+      link.href = destino;
+      link.textContent = token ? 'Ir para o dashboard' : 'Ir para o login';
+    }
+    window.location.replace(destino);
+  </script>
+</body>
+</html>
