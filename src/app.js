@@ -3,10 +3,9 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const pool = require('./config/database');
+const AuthController = require('./controllers/AuthController');
+const authRoutes = require('./routes/authRoutes');
 const { registrarRotasOs } = require('./routes/osRoutes');
-// Se o seu authRoutes exportar uma função semelhante ou router, ajuste aqui:
-// const AuthController = require('./controllers/AuthController');
-// const criarRotasAuth = require('./routes/authRoutes');
 
 const app = express();
 const router = express.Router();
@@ -15,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // Serve os arquivos estáticos do frontend (index.html, login.html, dashboard.html, js/)
-// Ajuste o path.join se a pasta views estiver na raiz do projeto (ex: path.join(__dirname, '..', 'views'))
+// Se a pasta views estiver na raiz do projeto e este arquivo em src/, troque para path.join(__dirname, '..', 'views')
 app.use(express.static(path.join(__dirname, 'views')));
 
 app.get('/health', async (req, res) => {
@@ -27,11 +26,21 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// Se quiser registrar auth no mesmo router (/api/login):
-// const authController = new AuthController(pool);
-// criarRotasAuth(router, authController);
+// Registra a rota de autenticação (/api/login)
+const authController = new AuthController(pool);
+if (typeof authRoutes === 'function') {
+  if (authRoutes.length >= 2) {
+    authRoutes(router, authController);
+  } else {
+    authRoutes(router);
+  }
+} else if (authRoutes && typeof authRoutes.use === 'function') {
+  router.use(authRoutes);
+}
 
+// Registra as rotas de Ordens de Serviço (/api/os)
 registrarRotasOs(router);
+
 app.use('/api', router);
 
 // 404 para rotas não encontradas
