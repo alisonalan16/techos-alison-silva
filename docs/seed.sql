@@ -1,9 +1,10 @@
 USE techos_db;
 
+-- Senha de acesso para todos os usuários abaixo: 123456
 INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo) VALUES
-('Admin TechOS', 'admin@techos.local', '$2b$10$exemploHashAdminApenasParaTeste123456', 'ADMIN', TRUE),
-('Carlos Técnico', 'carlos.tecnico@techos.local', '$2b$10$exemploHashTecnicoApenasParaTeste123', 'TECNICO', TRUE),
-('Ana Cliente', 'ana.cliente@techos.local', '$2b$10$exemploHashClienteApenasParaTeste123', 'CLIENTE', TRUE);
+('Admin TechOS', 'admin@techos.local', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN', TRUE),
+('Carlos Técnico', 'carlos.tecnico@techos.local', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TECNICO', TRUE),
+('Ana Cliente', 'ana.cliente@techos.local', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'CLIENTE', TRUE);
 
 INSERT INTO clientes (usuario_id, nome, telefone, email, endereco, ativo) VALUES
 (3, 'Indústria Pernambucana Ltda', '(81) 99999-1111', 'contato@industriapernambucana.com.br', 'Av. Industrial, 120 - Belo Jardim, PE', TRUE),
