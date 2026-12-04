@@ -77,3 +77,5 @@ CREATE TABLE historico_os (
     CONSTRAINT fk_hist_os FOREIGN KEY (os_id) REFERENCES ordens_servico(id) ON DELETE CASCADE,
     CONSTRAINT fk_hist_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
+
+CREATE INDEX idx_os_status_data ON ordens_servico (status, data_abertura);
