@@ -7,16 +7,16 @@
 Projeto individual desenvolvido para a Unidade Curricular Desenvolvimento de Sistemas (200h / 40 Encontros — Projeto TechOS / TechServices).
 
 ## Identificação do Estudante
-* **Aluno:** Alison Alan Guimarães Da Silva
-* **Curso:** Técnico em Desenvolvimento de Sistemas
-* **Unidade:** SENAI Belo Jardim
-* **Docente:** Ryan Oliveira
+- **Aluno:** Alison Alan Guimarães Da Silva
+- **Curso:** Técnico em Desenvolvimento de Sistemas
+- **Unidade:** SENAI Belo Jardim
+- **Docente:** Ryan Oliveira
 
 ## Stack e Ferramentas Utilizadas
-* GitHub (Edição Web, Codespaces, Projects, Releases e GitHub Actions)
-* HTML5, CSS3 e JavaScript
-* Node.js, Express, JWT (`jsonwebtoken`) e `bcryptjs`
-* MySQL 8.0 (`techos_db`)
+- GitHub (Edição Web, Codespaces, Projects, Releases e GitHub Actions)
+- HTML5, CSS3 e JavaScript
+- Node.js, Express, JWT (`jsonwebtoken`) e `bcryptjs`
+- MySQL 8.0 (`techos_db`)
 
 ## Arquitetura do Sistema (3 Camadas)
 O TechOS utiliza uma arquitetura cliente-servidor em 3 camadas desacopladas:
@@ -24,6 +24,8 @@ O TechOS utiliza uma arquitetura cliente-servidor em 3 camadas desacopladas:
 1. **Frontend (Camada de Apresentação):** Interface web construída com HTML5, CSS3 e JavaScript, responsável pela interface do usuário e pelo envio de requisições HTTP assíncronas transportando payloads JSON (`GET`, `POST`, `PUT`, `DELETE`).
 2. **Backend / API (Camada de Aplicação):** Servidor em Node.js com Express, responsável por validar regras de negócio, autenticação JWT e processar as requisições entre o navegador e o banco de dados via HTTP/JSON.
 3. **Banco de Dados (Camada de Persistência):** MySQL Server (`techos_db`), comunicando-se com a API por SQL / TCP para armazenar e consultar dados.
+
+![Diagrama do Sistema TechOS](docs/arquitetura-techos.png)
 
 ## Variáveis de Ambiente (.env)
 Para executar o projeto em ambiente local ou em nuvem, utilize o arquivo `.env.example` como base para configurar as variáveis abaixo:
