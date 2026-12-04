@@ -10,6 +10,24 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: techos_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost -uroot -proot" --health-interval=5s --health-timeout=3s --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: techos_db
+      DB_USER: root
+      DB_PASS: root
+      JWT_SECRET: segredo_teste_ci
+
     steps:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
@@ -22,5 +40,23 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
-      - name: Rodar testes automatizados
-        run: npm test
+      - name: Criar tabelas e usuário de teste no MySQL
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot < database.sql || mysql -h 127.0.0.1 -P 3306 -uroot -proot techos_db < database.sql
+          HASH=$(node -e "const crypto = require('crypto'); console.log(crypto.createHash('sha256').update('123456').digest('hex'));")
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot techos_db -e "INSERT IGNORE INTO usuarios (nome, email, senha_hash, perfil, ativo) VALUES ('Admin Teste', 'admin@techos.com', '$HASH', 'ADMIN', 1);"
+
+      - name: Subir servidor e rodar testes
+        run: |
+          node server.js &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:3000/api/os > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          npm test
+          TEST_EXIT=$?
+          kill $SERVER_PID 2>/dev/null || true
+          exit $TEST_EXIT
