@@ -10,10 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: techos-alison-silva
-
     steps:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
