@@ -14,7 +14,6 @@ app.use(cors());
 app.use(express.json());
 
 // Serve os arquivos estáticos do frontend (index.html, login.html, dashboard.html, js/)
-// Se a pasta views estiver na raiz do projeto e este arquivo em src/, troque para path.join(__dirname, '..', 'views')
 app.use(express.static(path.join(__dirname, 'views')));
 
 app.get('/health', async (req, res) => {
@@ -28,15 +27,7 @@ app.get('/health', async (req, res) => {
 
 // Registra a rota de autenticação (/api/login)
 const authController = new AuthController(pool);
-if (typeof authRoutes === 'function') {
-  if (authRoutes.length >= 2) {
-    authRoutes(router, authController);
-  } else {
-    authRoutes(router);
-  }
-} else if (authRoutes && typeof authRoutes.use === 'function') {
-  router.use(authRoutes);
-}
+app.use('/api', authRoutes(authController));
 
 // Registra as rotas de Ordens de Serviço (/api/os)
 registrarRotasOs(router);
