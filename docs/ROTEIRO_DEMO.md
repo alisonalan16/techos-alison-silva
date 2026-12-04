@@ -5,7 +5,7 @@ Guia prático para apresentar o funcionamento do **TechOS** (Gestão de Ordens d
 ## 1. Visão Geral e Repositório
 * Apresentar o repositório `techos-alison-silva` no GitHub, destacando a organização em 3 camadas (Frontend em HTML5/CSS3/JS, Backend em Node.js/Express e Base de Dados MySQL 8.0 `techos_db`).
 * Mostrar o ficheiro `README.md` com o *badge* do CI, variáveis de ambiente e o diagrama da arquitetura (`arquitetura-techos.drawio.png`).
-* Mostrar a especificação da API em `docs/openapi.yaml` e os scripts de base de dados em `docs/schema.sql`, `database/migrations/` e `docs/seed.sql`.
+* Mostrar a especificação da API em `docs/openapi.yaml` e os scripts de base de dados em `docs/database/schema.sql`, `database/migrations/` e `docs/seed.sql`.
 
 ## 2. Pipeline Automatizado (GitHub Actions)
 * Aceder ao separador **Actions** no GitHub e mostrar a execução mais recente do workflow `ci.yml`.
