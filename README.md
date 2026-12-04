@@ -25,7 +25,7 @@ O TechOS utiliza uma arquitetura cliente-servidor em 3 camadas desacopladas:
 2. **Backend / API (Camada de Aplicação):** Servidor em Node.js com Express, responsável por validar regras de negócio, autenticação JWT e processar as requisições entre o navegador e o banco de dados via HTTP/JSON.
 3. **Banco de Dados (Camada de Persistência):** MySQL Server (`techos_db`), comunicando-se com a API por SQL / TCP para armazenar e consultar dados.
 
-**Diagrama do projeto:** [arquivo-techos.draiow](docs/arquivo-techos.draiow)
+![Diagrama de Arquitetura do TechOS](arquitetura-techos.drawio.png)
 
 ## Variáveis de Ambiente (.env)
 Para executar o projeto em ambiente local ou em nuvem, utilize o arquivo `.env.example` como base para configurar as variáveis abaixo:
