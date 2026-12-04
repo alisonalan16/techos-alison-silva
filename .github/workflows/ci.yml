@@ -112,7 +112,7 @@ jobs:
               CONSTRAINT fk_hist_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
           );
           EOF
-          HASH=$(node -e "const crypto = require('crypto'); console.log(crypto.createHash('sha256').update('123456').digest('hex'));")
+          HASH=$(node -e "const bcrypt = require('bcryptjs'); console.log(bcrypt.hashSync('123456', 10));")
           mysql -h 127.0.0.1 -P 3306 -uroot -proot techos_db -e "INSERT IGNORE INTO usuarios (nome, email, senha_hash, perfil, ativo) VALUES ('Admin Teste', 'admin@techos.com', '$HASH', 'ADMIN', 1);"
 
       - name: Subir servidor e rodar testes
